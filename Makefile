@@ -3,7 +3,7 @@
 
 COMPOSE = docker compose
 
-.PHONY: up down reset evals gate baseline health
+.PHONY: up down reset evals gate baseline health test
 
 ## Sobe o ambiente limpo (production, como o avaliador faz)
 up:
@@ -34,3 +34,7 @@ baseline:
 
 health:
 	curl -s localhost:8000/health
+
+## Testes unitários rápidos (somente biblioteca padrão do Python)
+test:
+	python3 -m unittest discover -s app/tests -v
