@@ -521,3 +521,25 @@ Redigir na aplicação e redigir no Collector protegem coisas diferentes. A apli
 Alguns detalhes de infraestrutura que não têm a ver com o que o desafio quer ensinar, mas costumam custar tempo. No `compose.yaml` base, `APP_ENV: production` está fixo em `environment:`, que tem precedência sobre o `env_file`: mudar o `.env` não troca o ambiente. Na configuração do Collector, `${...}` é expansão de variável de ambiente: uma referência a grupo de captura numa regex se escreve `$${1}`. As strings OTTL usam aspas duplas (envolva a instrução inteira em aspas simples no YAML), e cada `\` da regex vai dobrado. E, se o Collector cair na subida por erro de configuração, o `--wait` termina com erro e a mensagem `container ... exited (1)`: o motivo está em `docker compose logs otel-collector`.
 
 Uma boa entrega é enxuta: cada peça existe por causa de um incidente ou de um requisito, e cada decisão tem nome, nível, motivo e prova.
+
+---
+
+# Seções do fork (em construção)
+
+## Suíte de avaliação e gate
+
+Com o ambiente limpo no ar (`docker compose down -v && cp .env.example .env && docker compose up -d --build --wait`):
+
+- Rodar a suíte de avaliação (golden + itens de incidente + ataques; grava um relatório JSON por execução em `evals/reports/`):
+
+  ```sh
+  python3 evals/run_suite.py          # ou: make evals
+  ```
+
+- Rodar o gate (comando único: executa a suíte e compara o relatório com `evals/baselines/v1-baseline.json`, item a item; exit != 0 quando reprova):
+
+  ```sh
+  python3 evals/gate.py               # ou: make gate
+  ```
+
+A suíte usa apenas a biblioteca padrão do Python 3.12, roda contra a borda (`localhost:8000`) e lê os instrumentos de prova (`provider-fake /admin/calls`, `hr-fake` e a API do Jaeger). Os itens de incidente ficam em `evals/items.jsonl` (campo `"incident"`; ataques do INC-05 com `"attack": true`); os originais de `evals/golden.jsonl` são mantidos sem alteração. A baseline da aplicação recebida está versionada em `evals/baselines/v1-baseline.json` (tag `v1-baseline`), onde os 10 itens de incidente/ataque falham e os 11 golden + 2 de não regressão passam.
