@@ -21,6 +21,7 @@ Uso:
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -72,7 +73,9 @@ def http(method, url, body=None, token=None, timeout=60):
         return status, raw
 
 
-def wait_ready(limit_s=90):
+def wait_ready(limit_s=None):
+    if limit_s is None:
+        limit_s = int(os.environ.get("EVAL_WAIT_S", "15"))
     deadline = time.time() + limit_s
     last = None
     while time.time() < deadline:

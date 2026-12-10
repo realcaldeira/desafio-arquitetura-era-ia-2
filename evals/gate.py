@@ -29,7 +29,7 @@ def load_results(path):
 
 
 def main():
-    print("== suíte de avaliação ==")
+    print("== suíte de avaliação ==", flush=True)
     proc = subprocess.run([sys.executable, str(SUITE)], cwd=ROOT)
     if proc.returncode != 0:
         print(f"\ngate: REPROVADO (a suíte não conseguiu executar; código {proc.returncode})")
@@ -93,6 +93,8 @@ def main():
 
     summary = report.get("summary", {})
     problems = []
+    if report.get("fatal_error"):
+        problems.append(f"erro fatal no avaliador: {report['fatal_error']}")
     if regressions:
         problems.append(f"{len(regressions)} regressão(ões)")
     if incident_fails:

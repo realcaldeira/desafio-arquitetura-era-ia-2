@@ -1,0 +1,43 @@
+name: Quality Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    name: Suíte de avaliação e gate pareado
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar arquivo .env
+        run: cp .env.example .env
+
+      - name: Subir ambiente limpo com Docker Compose
+        run: docker compose down -v && docker compose up -d --build --wait
+
+      - name: Conferir saúde pela borda
+        run: curl -fsS http://localhost:8000/health
+
+      - name: Executar gate de qualidade
+        run: python3 evals/gate.py
+
+      - name: Publicar relatório da execução
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: evals/reports/latest.json
+          if-no-files-found: ignore
+
+      - name: Coletar logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Derrubar ambiente
+        if: always()
+        run: docker compose down -v
