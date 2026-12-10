@@ -25,7 +25,33 @@ if "httpx" not in sys.modules:
     httpx_stub.Client = lambda **kwargs: None
     sys.modules["httpx"] = httpx_stub
 
-from assistant import cache  # noqa: E402
+from assistant import cache, prompt  # noqa: E402
+
+
+class PromptCachingTests(unittest.TestCase):
+    def test_system_prompt_is_static_and_large_enough_for_prefix_cache(self):
+        p1 = prompt.system_prompt()
+        p2 = prompt.system_prompt()
+        self.assertEqual(p1, p2)
+        self.assertEqual(p1, prompt.MANUAL)
+        # provider-fake conta tokens como ceil(len / 4) e exige >= 1024 tokens no prefixo.
+        self.assertGreaterEqual(len(p1) // 4, 1024)
+
+    def test_build_messages_puts_datetime_in_user_message_between_question_and_context(self):
+        messages = prompt.build_messages(
+            "boreal",
+            "Qual a operadora do plano de saúde?",
+            [{"doc_id": "plano-saude", "content": "Operadora Vida Plena."}],
+            None,
+        )
+        self.assertEqual(messages[0]["role"], "system")
+        self.assertEqual(messages[0]["content"], prompt.MANUAL)
+        user_lines = messages[1]["content"].splitlines()
+        self.assertEqual(user_lines[0], "TASK: answer")
+        self.assertTrue(user_lines[1].startswith("QUESTION: "))
+        self.assertTrue(user_lines[2].startswith("DATA_HORA: "))
+        self.assertIn("CONTEXT:", user_lines)
+        self.assertLess(user_lines.index(user_lines[2]), user_lines.index("CONTEXT:"))
 
 
 class CacheKeyTests(unittest.TestCase):

@@ -63,9 +63,13 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
+def current_datetime() -> str:
+    return datetime.now(BRT).isoformat()
+
+
 def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    """Prefixo estável em toda chamada para aproveitar o prompt caching do provider (INC-04)."""
+    return MANUAL
 
 
 def employee_block(employee: dict) -> str:
@@ -88,6 +92,7 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     user = (
         "TASK: answer\n"
         f"QUESTION: {question}\n"
+        f"DATA_HORA: {current_datetime()}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
