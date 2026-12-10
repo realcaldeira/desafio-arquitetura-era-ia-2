@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, config, db, hr, knowledge, llm, retrieval, security, telemetry
+from . import cache, capture, config, db, hr, knowledge, llm, retrieval, security, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -59,8 +59,7 @@ def ask(body: AskRequest,
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.employee_id", x_employee_id or "")
         span.set_attribute("app.personal", personal)
-        if config.CAPTURE_CONTENT:
-            span.set_attribute("app.question", question)
+        capture.record_question(span, question)
 
         with telemetry.tracer.start_as_current_span("cache.exact_get") as cache_span:
             cache_span.set_attribute("app.tenant_id", tenant_id)
@@ -76,8 +75,7 @@ def ask(body: AskRequest,
 
         if cached is not None:
             span.set_attribute("app.origin", "exact_cache")
-            if config.CAPTURE_CONTENT:
-                span.set_attribute("app.answer", cached.get("answer", ""))
+            capture.record_answer(span, cached.get("answer", ""))
             return {**cached, "origin": "exact_cache"}
 
         with telemetry.tracer.start_as_current_span(f"embeddings {config.EMBEDDING_MODEL}") as embed_span:
@@ -96,8 +94,7 @@ def ask(body: AskRequest,
                     sem_span.set_attribute("app.semantic_similarity", similarity)
                     span.set_attribute("app.origin", "semantic_cache")
                     span.set_attribute("app.semantic_similarity", similarity)
-                    if config.CAPTURE_CONTENT:
-                        span.set_attribute("app.answer", response.get("answer", ""))
+                    capture.record_answer(span, response.get("answer", ""))
                     return {**response, "origin": "semantic_cache"}
 
         employee = None
@@ -121,11 +118,7 @@ def ask(body: AskRequest,
         with telemetry.tracer.start_as_current_span(f"chat {config.CHAT_MODEL}") as chat_span:
             chat_span.set_attribute("gen_ai.operation.name", "chat")
             chat_span.set_attribute("gen_ai.request.model", config.CHAT_MODEL)
-            if config.CAPTURE_CONTENT:
-                chat_span.set_attribute("gen_ai.prompt.0.role", messages[0]["role"])
-                chat_span.set_attribute("gen_ai.prompt.0.content", messages[0]["content"])
-                chat_span.set_attribute("gen_ai.prompt.1.role", messages[1]["role"])
-                chat_span.set_attribute("gen_ai.prompt.1.content", messages[1]["content"])
+            capture.record_prompt(chat_span, messages)
             text, usage = llm.chat(messages)
             prompt_details = usage.get("prompt_tokens_details") or {}
             chat_span.set_attribute("gen_ai.usage.input_tokens", int(usage.get("prompt_tokens", 0)))
@@ -134,9 +127,6 @@ def ask(body: AskRequest,
                 "gen_ai.usage.cache_read.input_tokens",
                 int(prompt_details.get("cached_tokens", 0)),
             )
-            if config.CAPTURE_CONTENT:
-                chat_span.set_attribute("gen_ai.completion.0.role", "assistant")
-                chat_span.set_attribute("gen_ai.completion.0.content", text)
 
         answer, cited = parse_model_output(text)
 
@@ -157,8 +147,7 @@ def ask(body: AskRequest,
             cache.put_semantic(tenant_id, question, embedding, response, generation)
 
         span.set_attribute("app.origin", "model")
-        if config.CAPTURE_CONTENT:
-            span.set_attribute("app.answer", answer)
+        capture.record_answer(span, answer, blocked)
         return {**response, "origin": "model"}
 
 

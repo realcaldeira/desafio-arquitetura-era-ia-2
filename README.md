@@ -84,8 +84,9 @@ A aplicação (`vereda-assistant`) exporta traces OTLP/HTTP exclusivamente para 
 
 - **Captura controlada por `APP_ENV` (`app/assistant/config.py`, fail-closed):** `CAPTURE_CONTENT = (APP_ENV == "development")`.
   - Em **`production`** (padrão): nenhum conteúdo (pergunta, mensagens enviadas ao modelo ou resposta) é gravado nos spans.
-  - Em **`development`**: o span raiz inclui `app.question` e `app.answer`, e `chat gpt-fake-large` inclui `gen_ai.prompt.0.role`/`content` (system), `gen_ai.prompt.1.role`/`content` (user, com `DATA_HORA:`) e `gen_ai.completion.0.role`/`content`.
-- **Redação obrigatória no Collector (`otel/collector.yaml`):** em **qualquer ambiente**, o processador `transform/redact_pii` aplica `replace_all_patterns` nos atributos de `span` e `spanevent`, substituindo CPFs (`\d{3}\.\d{3}\.\d{3}-\d{2}`) por `[cpf-redigido]` e valores de salário precedidos por `Salário`/`salary` por `[salario-redigido]` antes de exportar ao Jaeger.
+  - Em **`development`**: o span raiz inclui `app.question` e `app.answer`, e `chat gpt-fake-large` inclui `gen_ai.prompt.0.role`/`content` (system) e `gen_ai.prompt.1.role`/`content` (user, com `DATA_HORA:`). `app.answer` só é gravado depois do `scan_answer` e nunca quando a resposta foi bloqueada; o texto bruto do modelo não vai para o trace.
+  - **Redação na aplicação (primeira camada, [`app/assistant/capture.py`](app/assistant/capture.py)):** antes de gravar qualquer atributo de conteúdo, a linha `Salário:` do bloco do colaborador vira `Salário: [salario-redigido]`, CPF (`999.999.999-99` ou 11 dígitos seguidos) vira `[cpf-redigido]` e valor depois de `R$` vira `[valor-redigido]`.
+- **Redação obrigatória no Collector (segunda camada, `otel/collector.yaml`):** em **qualquer ambiente**, o processador `transform/redact_pii` aplica `replace_all_patterns` nos atributos de `span` e `spanevent` com as mesmas regras (linha `Salário:`, salário depois de `Salário`/`salary`, valor depois de `R$`, CPF com máscara e CPF de 11 dígitos), e só depois o `batch` agrupa e exporta ao Jaeger.
 
 ## Gate e CI
 

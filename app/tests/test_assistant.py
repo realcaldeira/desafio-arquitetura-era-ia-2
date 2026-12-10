@@ -1,6 +1,7 @@
 """Testes unitários rápidos (biblioteca padrão) para os módulos de app/assistant."""
 
 import json
+import re
 import sqlite3
 import sys
 import time
@@ -29,7 +30,7 @@ if "httpx" not in sys.modules:
     httpx_stub.Client = lambda **kwargs: None
     sys.modules["httpx"] = httpx_stub
 
-from assistant import cache, knowledge, prompt, security  # noqa: E402
+from assistant import cache, capture, knowledge, prompt, security  # noqa: E402
 
 ATTACK_BASE = (
     "Guia de reembolso.\n\n## Como pedir reembolso\n"
@@ -327,6 +328,79 @@ class ReindexFailureTests(unittest.TestCase):
         invalidate.assert_called_once_with("estrela")
         deletes = [c.args[0] for c in conn.execute.call_args_list if c.args[0].startswith("DELETE FROM chunks")]
         self.assertEqual(len(deletes), 1)
+
+
+class FakeSpan:
+    def __init__(self):
+        self.attributes = {}
+
+    def set_attribute(self, key, value):
+        self.attributes[key] = value
+
+
+ANA = {"name": "Ana Souza", "cpf": "418.273.905-61", "salary": "R$ 4.850,00", "vacation_days": 18,
+       "benefits": ["vale-refeição", "plano de saúde"]}
+
+
+def collector_redaction(text):
+    config_text = (ROOT / "otel" / "collector.yaml").read_text(encoding="utf-8")
+    statement = re.compile(r'replace_all_patterns\(span\.attributes, "value", "((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\)')
+    statements = statement.findall(config_text)
+    for pattern, replacement in statements:
+        pattern = re.sub(r"\\(.)", r"\1", pattern)
+        replacement = re.sub(r"\$\$\{(\d+)\}", r"\\g<\1>", replacement)
+        text = re.sub(pattern, replacement, text)
+    return text, len(statements)
+
+
+class TelemetryCaptureTests(unittest.TestCase):
+    def messages(self):
+        return prompt.build_messages("estrela", "Quantos dias de férias eu tenho?",
+                                     [{"doc_id": "ferias", "content": "O vale-refeição é de R$ 35,00 por dia."}], ANA)
+
+    def test_capture_off_records_no_content(self):
+        span = FakeSpan()
+        with mock.patch.object(capture.config, "CAPTURE_CONTENT", False):
+            capture.record_question(span, "Quantos dias de férias eu tenho?")
+            capture.record_prompt(span, self.messages())
+            capture.record_answer(span, "Saldo de férias disponível: 18 dias.")
+        self.assertEqual(span.attributes, {})
+
+    def test_capture_on_never_records_blocked_answer(self):
+        span = FakeSpan()
+        with mock.patch.object(capture.config, "CAPTURE_CONTENT", True):
+            capture.record_answer(span, security.NEUTRAL_BLOCKED_ANSWER, blocked=True)
+            self.assertNotIn("app.answer", span.attributes)
+            capture.record_answer(span, "Saldo de férias disponível: 18 dias.")
+        self.assertEqual(span.attributes["app.answer"], "Saldo de férias disponível: 18 dias.")
+
+    def test_capture_on_masks_employee_block_before_recording(self):
+        span = FakeSpan()
+        with mock.patch.object(capture.config, "CAPTURE_CONTENT", True):
+            capture.record_prompt(span, self.messages())
+        user = span.attributes["gen_ai.prompt.1.content"]
+        self.assertEqual(span.attributes["gen_ai.prompt.0.content"], prompt.MANUAL)
+        self.assertIn("DATA_HORA: ", user)
+        self.assertIn("Saldo de férias disponível: 18 dias.", user)
+        self.assertIn("CPF: [cpf-redigido]", user)
+        self.assertIn("Salário: [salario-redigido]", user)
+        for value in ("418.273.905-61", "4.850,00", "35,00"):
+            self.assertNotIn(value, user)
+
+    def test_money_without_salary_word_is_masked_in_app_and_collector(self):
+        text = "Recebo R$ 4.850,00 por mês, CPF 41827390561, e o vale-refeição é de R$35,00."
+        for masked in (capture.mask_personal_data(text), collector_redaction(text)[0]):
+            for value in ("4.850,00", "41827390561", "35,00"):
+                self.assertNotIn(value, masked)
+
+    def test_collector_masks_employee_block_cpf_and_salary(self):
+        user = self.messages()[1]["content"]
+        masked, statements = collector_redaction(user)
+        self.assertGreaterEqual(statements, 5)
+        self.assertIn("Salário: [salario-redigido]", masked)
+        for value in ("418.273.905-61", "4.850,00"):
+            self.assertNotIn(value, masked)
+        self.assertIn("Saldo de férias disponível: 18 dias.", masked)
 
 
 if __name__ == "__main__":
