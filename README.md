@@ -125,8 +125,8 @@ Cada execução grava um JSON em `evals/reports/report-<timestamp>.json` e atual
 
 O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) sobe o ambiente limpo com Docker Compose e executa `python3 evals/gate.py` em todo `push` e `pull_request`.
 
-- Execução aprovada na `main`: [execução aprovada](LINK_RUN_APROVADO)
-- Execução reprovada por uma correção desfeita de propósito (PR da branch `demo/reverte-inc01`, que tira o filtro de empresa do cache semântico e reprova em `inc01-vr-boreal-depois-da-estrela`): [execução reprovada](LINK_RUN_REPROVADO)
+- Execução aprovada na `main`: [execução aprovada](https://github.com/realcaldeira/desafio-arquitetura-era-ia-2/actions/runs/48446636428) (commit `dbd2e07`, 27/27)
+- Execução reprovada por uma correção desfeita de propósito ([PR #1](https://github.com/realcaldeira/desafio-arquitetura-era-ia-2/pull/1) da branch `demo/reverte-inc01`, aberto só para a demonstração e não mesclado, que tira o filtro de empresa do cache semântico e reprova em `inc01-vr-boreal-depois-da-estrela`): [execução reprovada](https://github.com/realcaldeira/desafio-arquitetura-era-ia-2/actions/runs/48446800985)
 
 ## Mapa de decisões
 
