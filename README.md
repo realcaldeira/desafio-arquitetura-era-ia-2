@@ -116,7 +116,7 @@ Cada execução grava um JSON em `evals/reports/report-<timestamp>.json` e atual
   "results": [
     {"id": "inc01-vr-boreal-depois-da-estrela", "kind": "item", "incident": "INC-01", "status": "pass", "reasons": [], "duration_ms": 1420}
   ],
-  "summary": {"total": 23, "pass": 23, "fail": 0, "error": 0}
+  "summary": {"total": 27, "pass": 27, "fail": 0, "error": 0}
 }
 ```
 

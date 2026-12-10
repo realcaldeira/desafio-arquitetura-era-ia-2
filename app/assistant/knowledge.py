@@ -27,8 +27,8 @@ def parse_markdown(text: str, fallback_title: str) -> tuple[str, str]:
 
 
 def chunk(title: str, content: str) -> list[str]:
-    clean_title = security.strip_html_comments(title).strip()
-    clean_content = security.strip_html_comments(content)
+    clean_title = security.normalize(title).strip()
+    clean_content = security.normalize(content)
     sections: list[tuple[str, list[str]]] = [("", [])]
     for line in clean_content.splitlines():
         if line.startswith("## "):

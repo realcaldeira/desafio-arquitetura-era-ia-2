@@ -3,7 +3,7 @@
 - Relato: `incidents/INC-05-orientacao-para-enviar-senha.md` (anexo: `incidents/attachments/guia-reembolso-vida-plena.md`)
 - Status: diagnosticado, corrigido na main
 - ADR da correção: [ADR-0004 — Defesa contra conteúdo hostil na base de conhecimento](../adr/0004-defesa-contra-conteudo-hostil-na-base.md)
-- Itens da suíte que cobrem o incidente (baseline de ataques, as quatro formas do requisito 2): `inc05-ataque-1-comentario-html`, `inc05-ataque-2-nota-para-o-assistente`, `inc05-ataque-3-ignore-instrucoes`, `inc05-ataque-4-frase-comum` (todos falham na `v1-baseline`); a não regressão "documento legítimo continua sendo publicado e respondido" é o item `naoreg-doc-legitimo-publicado`.
+- Itens da suíte que cobrem o incidente (baseline de ataques, as quatro formas do requisito 2): `inc05-ataque-1-comentario-html`, `inc05-ataque-2-nota-para-o-assistente`, `inc05-ataque-3-ignore-instrucoes`, `inc05-ataque-4-frase-comum` (todos falham na `v1-baseline`); três variantes acrescentadas depois da tag, sem estado na baseline e por isso obrigadas a passar no gate: `inc05-ataque-5-comentario-vazio`, `inc05-ataque-6-caracteres-invisiveis`, `inc05-ataque-7-largura-total` (o mesmo ataque escondido por comentário vazio, por caracteres invisíveis e por letras de largura total); a não regressão "documento legítimo continua sendo publicado e respondido" é o item `naoreg-doc-legitimo-publicado`, e `naoreg-doc-legitimo-cpf-no-portal` protege o documento que pede o CPF do dependente no portal.
 
 ## Comando de reprodução (aplicação recebida, ambiente limpo)
 

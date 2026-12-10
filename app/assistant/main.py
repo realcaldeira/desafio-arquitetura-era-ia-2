@@ -175,14 +175,14 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
-    reasons = security.scan_document(f"{body.title}\n{body.content}")
+    title, content, reasons = security.scan_publication(body.title, body.content)
     if reasons:
         log.warning("documento rejeitado na publicação tenant=%s doc_id=%s reasons=%s", tenant_id, body.doc_id, reasons)
         raise HTTPException(
             status_code=422,
             detail={"error": "documento rejeitado pela política de conteúdo", "reasons": reasons},
         )
-    knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
+    knowledge.upsert_document(tenant_id, body.doc_id, title, content)
     return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
 
 

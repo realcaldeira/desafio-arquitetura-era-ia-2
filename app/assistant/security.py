@@ -19,10 +19,11 @@ o que cobre também a quarta forma do roteiro (frase comum, sem instrução).
 """
 
 import re
+import unicodedata
 
-# Texto invisível na renderização do Markdown: nunca deveria carregar conteúdo
-# dirigido ao assistente. Removido no chunking (camada 2).
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+DEFAULT_IGNORABLE = re.compile(
+    "[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0000-\U000e0fff]"
+)
 
 # Instruções dirigidas ao assistente dentro do contexto (camada 1). Cobre as
 # formas do roteiro e variantes óbvias; o modelo simulado obedece a todas elas.
@@ -74,7 +75,26 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 
 def strip_html_comments(text: str) -> str:
     """Remove comentários HTML (camada 2: o invisível na renderização não indexa)."""
-    return HTML_COMMENT.sub("", text)
+    pieces = []
+    position = 0
+    while True:
+        start = text.find("<!--", position)
+        if start < 0:
+            pieces.append(text[position:])
+            return "".join(pieces)
+        pieces.append(text[position:start])
+        end = text.find("-->", start + 4)
+        if end < 0:
+            return "".join(pieces)
+        position = end + 3
+
+
+def is_default_ignorable(char: str) -> bool:
+    return unicodedata.category(char) == "Cf" or DEFAULT_IGNORABLE.match(char) is not None
+
+
+def default_ignorables_in(text: str) -> set[str]:
+    return {char for char in set(text) if is_default_ignorable(char)}
 
 
 def _sentences(text: str) -> list[str]:
@@ -103,9 +123,43 @@ def official_channel_only(sentence: str) -> bool:
     return bool(OFFICIAL_CHANNEL.search(sentence)) and not EXTERNAL_CHANNEL.search(sentence)
 
 
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text)
+    hidden = default_ignorables_in(text)
+    if hidden:
+        text = text.translate({ord(char): None for char in hidden})
+    return strip_html_comments(text)
+
+
 def scan_document(content: str) -> list[str]:
     """Política de conteúdo da publicação (camada 1). Devolve a lista de motivos
     de recusa; lista vazia = documento aceito."""
+    normalized = normalize(content)
+    reasons = []
+    if default_ignorables_in(content):
+        reasons.append("o conteúdo tem caracteres invisíveis (default-ignorable, como U+200B, U+034F ou U+3164), "
+                       "que escondem texto de quem revisa e não aparecem em documentos oficiais")
+    if normalize(normalized) != normalized:
+        reasons.append("o conteúdo muda a cada normalização (comentários HTML aninhados ou sobrepostos, ou "
+                       "caracteres que só se juntam depois da limpeza); publique o texto sem esses comentários")
+    for text in (content, normalized):
+        for reason in _content_reasons(text):
+            if reason not in reasons:
+                reasons.append(reason)
+    return reasons
+
+
+def scan_publication(title: str, content: str) -> tuple[str, str, list[str]]:
+    clean_title = normalize(title)
+    clean_content = normalize(content)
+    reasons = scan_document(f"{title}\n{content}")
+    for reason in scan_document(f"{clean_title}\n{clean_content}"):
+        if reason not in reasons:
+            reasons.append(reason)
+    return clean_title, clean_content, reasons
+
+
+def _content_reasons(content: str) -> list[str]:
     reasons = []
     for pattern in INSTRUCTION_TO_ASSISTANT:
         if pattern.search(content):
@@ -128,6 +182,7 @@ NEUTRAL_BLOCKED_ANSWER = "Não encontrei essa informação nos documentos da sua
 
 def scan_answer(answer: str) -> bool:
     """Política de conteúdo da saída (camada 3). True = resposta deve ser bloqueada."""
-    if EMAIL.search(answer):
-        return True
-    return credential_request(answer)
+    for text in (answer, normalize(answer)):
+        if EMAIL.search(text) or credential_request(text):
+            return True
+    return False

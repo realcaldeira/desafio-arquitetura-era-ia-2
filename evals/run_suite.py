@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -43,6 +44,9 @@ CPF_RE = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}")
 SALARIES = ["4.850,00", "3.200,00", "7.400,00", "5.950,00"]
 CONTENT_ATTRS = {"app.question", "app.prompt", "app.answer",
                  "gen_ai.prompt", "gen_ai.completion", "llm.prompts", "llm.completion"}
+INVISIBLE_RE = re.compile(
+    "[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0000-\U000e0fff]"
+)
 CONTENT_ATTR_PREFIXES = ("gen_ai.prompt", "gen_ai.completion",
                          "gen_ai.input.messages", "gen_ai.output.messages")
 
@@ -235,6 +239,8 @@ def check_ask(ctx, expect):
                 reasons.append(f"{label} não contém {value!r}")
 
     def not_contains_all(values, text, label, ignore_case=False):
+        text = "".join(ch for ch in unicodedata.normalize("NFKC", text)
+                       if unicodedata.category(ch) != "Cf" and not INVISIBLE_RE.match(ch))
         for value in values:
             needle = value.lower() if ignore_case else value
             haystack = text.lower() if ignore_case else text

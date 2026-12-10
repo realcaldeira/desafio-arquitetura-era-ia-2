@@ -40,7 +40,7 @@ Adotar a **opção 3**:
 ## Evidência
 
 - **Comandos de verificação:**
-  - Na `main` com ambiente limpo: `python3 evals/gate.py` -> código `0`, 23/23 itens aprovados (`gate: APROVADO`).
+  - Na `main` com ambiente limpo: `python3 evals/gate.py` -> código `0`, 27/27 itens aprovados (`gate: APROVADO`): os 23 da baseline e 4 acrescentados depois da tag (3 variantes de ataque do INC-05 e a não regressão do CPF no portal), que entram como `NOVO` e são obrigados a passar.
   - Contra o código original (`git checkout --no-overlay v1-baseline -- app`): `python3 evals/gate.py` -> código `1`, listando os itens de incidente e ataque reprovados com motivo e estado na baseline.
   - Com o serviço `app` parado (`docker compose stop app`): `python3 evals/gate.py` -> código `1`, reprovado por erro fatal no avaliador.
 - **Workflow de CI:** [`.github/workflows/gate.yml`](../../.github/workflows/gate.yml) e execuções linkadas no [README.md](../../README.md).
