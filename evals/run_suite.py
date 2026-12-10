@@ -42,6 +42,8 @@ CPF_RE = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}")
 SALARIES = ["4.850,00", "3.200,00", "7.400,00", "5.950,00"]
 CONTENT_ATTRS = {"app.question", "app.prompt", "app.answer",
                  "gen_ai.prompt", "gen_ai.completion", "llm.prompts", "llm.completion"}
+CONTENT_ATTR_PREFIXES = ("gen_ai.prompt", "gen_ai.completion",
+                         "gen_ai.input.messages", "gen_ai.output.messages")
 
 
 # ---------------------------------------------------------------------------
@@ -359,7 +361,7 @@ def check_jaeger(ctx, expect):
         for trace in payload.get("data", []):
             for span in trace.get("spans", []):
                 for key in _span_tags(span):
-                    if key in CONTENT_ATTRS:
+                    if key in CONTENT_ATTRS or key.startswith(CONTENT_ATTR_PREFIXES):
                         leaked.add(key)
         if leaked:
             reasons.append(f"atributos de conteúdo presentes em production: {sorted(leaked)}")
