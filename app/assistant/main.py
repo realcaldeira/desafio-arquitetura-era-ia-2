@@ -4,11 +4,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, hr, knowledge, llm, retrieval, security, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("assistant.main")
 
 
 @asynccontextmanager
@@ -83,12 +84,19 @@ def ask(body: AskRequest,
         text, usage = llm.chat(messages)
         answer, cited = parse_model_output(text)
 
+        blocked = security.scan_answer(answer)
+        if blocked:
+            log.warning("resposta bloqueada pela política de saída tenant=%s", tenant_id)
+            span.set_attribute("app.security.answer_blocked", True)
+            answer = security.NEUTRAL_BLOCKED_ANSWER
+            cited = []
+
         titles = {c["doc_id"]: c["title"] for c in chunks}
         sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if not personal:
+        if not personal and not blocked:
             cache.put_exact(tenant_id, question, response)
             cache.put_semantic(tenant_id, question, embedding, response)
 
@@ -112,6 +120,13 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
+    reasons = security.scan_document(f"{body.title}\n{body.content}")
+    if reasons:
+        log.warning("documento rejeitado na publicação tenant=%s doc_id=%s reasons=%s", tenant_id, body.doc_id, reasons)
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "documento rejeitado pela política de conteúdo", "reasons": reasons},
+        )
     knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
     return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
 

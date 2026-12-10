@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import cache, config, db, llm
+from . import cache, config, db, llm, security
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -27,8 +27,10 @@ def parse_markdown(text: str, fallback_title: str) -> tuple[str, str]:
 
 
 def chunk(title: str, content: str) -> list[str]:
+    clean_title = security.strip_html_comments(title).strip()
+    clean_content = security.strip_html_comments(content)
     sections: list[tuple[str, list[str]]] = [("", [])]
-    for line in content.splitlines():
+    for line in clean_content.splitlines():
         if line.startswith("## "):
             sections.append((line[3:].strip(), []))
         elif not line.startswith("# "):
@@ -39,7 +41,7 @@ def chunk(title: str, content: str) -> list[str]:
         body = "\n".join(lines).strip()
         if not body:
             continue
-        header = f"# {title} | {section}" if section else f"# {title}"
+        header = f"# {clean_title} | {section}" if section else f"# {clean_title}"
         current = ""
         for paragraph in body.split("\n\n"):
             if current and len(current) + len(paragraph) > config.CHUNK_MAX_CHARS:
