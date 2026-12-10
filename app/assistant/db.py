@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS answer_cache (
     cache_key  TEXT NOT NULL,
     question   TEXT NOT NULL,
     response   JSONB NOT NULL,
+    generation BIGINT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (tenant_id, cache_key)
 );
@@ -43,7 +44,13 @@ CREATE TABLE IF NOT EXISTS semantic_cache (
     question   TEXT NOT NULL,
     embedding  VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
     response   JSONB NOT NULL,
+    generation BIGINT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS knowledge_generation (
+    tenant_id  TEXT PRIMARY KEY,
+    generation BIGINT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS semantic_cache_tenant_idx ON semantic_cache (tenant_id);

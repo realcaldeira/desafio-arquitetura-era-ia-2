@@ -26,14 +26,17 @@ Adotar a **opção 3**:
 - Em `app/assistant/knowledge.py` (`reindex`):
   - Calcula `orphan_ids = sorted(set(indexed_hashes) - current_ids)` e remove todos os chunks órfãos com `DELETE FROM chunks WHERE tenant_id = %s AND doc_id = ANY(%s)`.
   - Para cada documento cujo conjunto de hashes em `chunks` difere do `content_hash` atual, substitui os chunks dentro de uma transação (`DELETE` + `INSERT`), sem deixar trechos antigos para trás; documentos inalterados continuam pulados.
-  - Sempre que `indexed` ou `removed` for não vazio (ou quando chamado com `invalidate_cache=True` na revogação em `main.py`), chama `cache.invalidate_tenant(tenant_id)`.
-- Em `app/assistant/cache.py`: `invalidate_tenant(tenant_id)` executa `DELETE FROM answer_cache WHERE tenant_id = %s` e `DELETE FROM semantic_cache WHERE tenant_id = %s`, sem afetar outras empresas.
+  - Sempre que `indexed` ou `removed` for não vazio (ou quando chamado com `invalidate_cache=True` na revogação em `main.py`), chama `cache.invalidate_tenant(tenant_id)`. A chamada fica num `finally`: se `llm.embed` ou outro passo falhar no meio da sincronização, depois de um documento já ter sido removido ou alterado, o cache da empresa é invalidado mesmo assim (uma sincronização que não terminou também invalida).
+  - Na revogação (`DELETE /admin/documents/{doc_id}` em `main.py`), o cache é invalidado logo depois que `delete_document` remove o documento, antes da reindexação, e de novo no fim dela.
+- Em `app/assistant/cache.py`: `invalidate_tenant(tenant_id)` incrementa a geração da base da empresa (`knowledge_generation`) e executa `DELETE FROM answer_cache WHERE tenant_id = %s` e `DELETE FROM semantic_cache WHERE tenant_id = %s`, sem afetar outras empresas.
+- **Corrida entre `/ask` e revogação:** um `/ask` que começou antes da revogação podia gravar a resposta depois do `DELETE` dos caches e devolver o conteúdo revogado ao cache. Cada entrada de `answer_cache` e `semantic_cache` guarda a geração da base lida pelo `/ask` antes da busca de trechos; `put_exact`/`put_semantic` descartam a gravação se a geração mudou durante o `/ask`, e `get_exact`/`get_semantic` só aceitam entradas da geração atual. Assim, mesmo uma gravação que escape da checagem nunca é servida depois da revogação. Testes unitários: `test_write_with_old_generation_is_not_read_after_revocation` e `test_embed_failure_during_reindex_still_invalidates_cache`.
 
 ## Consequências
 
 - **Melhora:** revogações e atualizações passam a ter efeito imediato para perguntas novas e repetidas; o índice `chunks` nunca acumula órfãos nem mistura versões de um mesmo documento; documentos inalterados continuam sem re-embedding.
 - **Piora / custo:** após uma publicação ou remoção de documento pelo RH, o primeiro conjunto de perguntas daquela empresa paga cold start nos caches de resposta (outros tenants não são afetados). Como publicações de RH são raras frente ao volume de perguntas, o trade-off é amplamente favorável.
-- **Operação:** o retorno de `POST /admin/documents` e `DELETE /admin/documents/{doc_id}` passa a expor `removed` e `cache_invalidated` dentro de `reindex`, facilitando auditoria operacional.
+- **Operação:** o retorno de `POST /admin/documents` e `DELETE /admin/documents/{doc_id}` passa a expor `removed` e `cache_invalidated` (com a nova `generation`) dentro de `reindex`, facilitando auditoria operacional.
+- **Schema:** a tabela `knowledge_generation` e a coluna `generation` dos dois caches entram no `CREATE TABLE IF NOT EXISTS` de `db.py`, como o resto do schema; um volume criado antes desta mudança precisa de `docker compose down -v` (o fluxo do avaliador já parte dele).
 
 ## Evidência
 

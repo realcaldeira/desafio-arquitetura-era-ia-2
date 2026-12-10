@@ -1,9 +1,12 @@
 """Testes unitários rápidos (biblioteca padrão) para os módulos de app/assistant."""
 
+import json
+import sqlite3
 import sys
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "app"))
@@ -163,6 +166,98 @@ class CacheKeyTests(unittest.TestCase):
         k_boreal = cache.exact_key("boreal", "Qual o valor do vale-refeição?")
         self.assertEqual(k_estrela, k_estrela_norm)
         self.assertNotEqual(k_estrela, k_boreal)
+
+
+SQLITE_CACHE_SCHEMA = """
+CREATE TABLE knowledge_generation (tenant_id TEXT PRIMARY KEY, generation INTEGER NOT NULL);
+CREATE TABLE answer_cache (
+    tenant_id TEXT NOT NULL, cache_key TEXT NOT NULL, question TEXT NOT NULL, response TEXT NOT NULL,
+    generation INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (tenant_id, cache_key)
+);
+CREATE TABLE semantic_cache (
+    id INTEGER PRIMARY KEY, tenant_id TEXT NOT NULL, question TEXT NOT NULL, embedding TEXT NOT NULL,
+    response TEXT NOT NULL, generation INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+
+class SqliteConnection:
+    def __init__(self, raw):
+        self.raw = raw
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params=()):
+        sql = sql.replace("%s", "?").replace("::vector", "").replace("NOW()", "CURRENT_TIMESTAMP")
+        return self.raw.execute(sql, params)
+
+
+class CacheGenerationTests(unittest.TestCase):
+    QUESTION = "Qual o valor do auxílio academia?"
+    RESPONSE = {"answer": "O auxílio academia é de R$ 80,00 por mês.",
+                "sources": [{"document_id": "auxilio-academia", "title": "Auxílio academia"}]}
+
+    def setUp(self):
+        self.raw = sqlite3.connect(":memory:", isolation_level=None)
+        self.raw.executescript(SQLITE_CACHE_SCHEMA)
+        self.addCleanup(self.raw.close)
+        for patcher in (mock.patch.object(cache.db, "connect", lambda: SqliteConnection(self.raw)),
+                        mock.patch.object(cache, "Jsonb", json.dumps)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_write_with_old_generation_is_not_read_after_revocation(self):
+        generation = cache.current_generation("estrela")
+        cache.invalidate_tenant("estrela")
+        self.assertFalse(cache.put_exact("estrela", self.QUESTION, self.RESPONSE, generation))
+        self.assertFalse(cache.put_semantic("estrela", self.QUESTION, [0.1, 0.2], self.RESPONSE, generation))
+        self.assertIsNone(cache.get_exact("estrela", self.QUESTION))
+        self.assertEqual(self.raw.execute("SELECT COUNT(*) FROM semantic_cache").fetchone()[0], 0)
+        self.raw.execute(
+            "INSERT INTO answer_cache (tenant_id, cache_key, question, response, generation) VALUES (?, ?, ?, ?, ?)",
+            ("estrela", cache.exact_key("estrela", self.QUESTION), self.QUESTION, json.dumps(self.RESPONSE),
+             generation),
+        )
+        self.assertIsNone(cache.get_exact("estrela", self.QUESTION))
+
+    def test_write_with_current_generation_is_read_only_by_same_tenant(self):
+        generation = cache.current_generation("estrela")
+        self.assertTrue(cache.put_exact("estrela", self.QUESTION, self.RESPONSE, generation))
+        self.assertEqual(json.loads(cache.get_exact("estrela", self.QUESTION)), self.RESPONSE)
+        self.assertIsNone(cache.get_exact("boreal", self.QUESTION))
+        cache.invalidate_tenant("estrela")
+        self.assertIsNone(cache.get_exact("estrela", self.QUESTION))
+
+
+class ReindexFailureTests(unittest.TestCase):
+    def test_embed_failure_during_reindex_still_invalidates_cache(self):
+        conn = mock.MagicMock()
+
+        def execute(sql, params=None):
+            result = mock.MagicMock()
+            if sql.startswith("SELECT doc_id, title, content, content_hash"):
+                result.fetchall.return_value = [
+                    ("auxilio-academia", "Auxílio academia", "## Valor\nR$ 90,00 por mês.", "hash-novo"),
+                ]
+            elif sql.startswith("SELECT DISTINCT doc_id, doc_hash"):
+                result.fetchall.return_value = [("auxilio-academia", "hash-velho"), ("vale-refeicao", "hash-vr")]
+            return result
+
+        conn.execute.side_effect = execute
+        connect = mock.MagicMock()
+        connect.return_value.__enter__.return_value = conn
+        with mock.patch.object(knowledge.db, "connect", connect), \
+                mock.patch.object(knowledge.llm, "embed", side_effect=RuntimeError("provider fora do ar")), \
+                mock.patch.object(knowledge.cache, "invalidate_tenant", return_value={}) as invalidate:
+            with self.assertRaises(RuntimeError):
+                knowledge.reindex("estrela")
+        invalidate.assert_called_once_with("estrela")
+        deletes = [c.args[0] for c in conn.execute.call_args_list if c.args[0].startswith("DELETE FROM chunks")]
+        self.assertEqual(len(deletes), 1)
 
 
 if __name__ == "__main__":

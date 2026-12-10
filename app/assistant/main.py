@@ -108,6 +108,8 @@ def ask(body: AskRequest,
                 employee = hr.get_employee(tenant_id, x_employee_id)
                 hr_span.set_attribute("app.hr.found", employee is not None)
 
+        generation = cache.current_generation(tenant_id)
+
         with telemetry.tracer.start_as_current_span("retrieval.search") as ret_span:
             ret_span.set_attribute("app.tenant_id", tenant_id)
             ret_span.set_attribute("app.retrieval.top_k", config.RETRIEVAL_TOP_K)
@@ -151,8 +153,8 @@ def ask(body: AskRequest,
         response = {"answer": answer, "sources": sources}
 
         if not personal and not blocked:
-            cache.put_exact(tenant_id, question, response)
-            cache.put_semantic(tenant_id, question, embedding, response)
+            cache.put_exact(tenant_id, question, response, generation)
+            cache.put_semantic(tenant_id, question, embedding, response, generation)
 
         span.set_attribute("app.origin", "model")
         if config.CAPTURE_CONTENT:
@@ -192,4 +194,5 @@ def revoke_document(doc_id: str,
     require_hr(x_role)
     if not knowledge.delete_document(tenant_id, doc_id):
         raise HTTPException(status_code=404, detail="documento não encontrado")
+    cache.invalidate_tenant(tenant_id)
     return {"doc_id": doc_id, "reindex": knowledge.reindex(tenant_id, invalidate_cache=True)}

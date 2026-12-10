@@ -79,6 +79,26 @@ def list_documents(tenant_id: str) -> list[dict]:
 
 def reindex(tenant_id: str, invalidate_cache: bool = False) -> dict:
     """Sincroniza os chunks da empresa com documents: indexa novos/alterados, remove órfãos e invalida caches."""
+    summary: dict = {"indexed": [], "unchanged": [], "removed": []}
+    completed = False
+    try:
+        _sync_chunks(tenant_id, summary)
+        completed = True
+    finally:
+        if invalidate_cache or not completed or summary["indexed"] or summary["removed"]:
+            summary["cache_invalidated"] = cache.invalidate_tenant(tenant_id)
+
+    log.info(
+        "reindex tenant=%s indexed=%s unchanged=%s removed=%s",
+        tenant_id,
+        summary["indexed"],
+        summary["unchanged"],
+        summary["removed"],
+    )
+    return summary
+
+
+def _sync_chunks(tenant_id: str, summary: dict) -> None:
     with db.connect() as conn:
         documents = conn.execute(
             "SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
@@ -96,7 +116,6 @@ def reindex(tenant_id: str, invalidate_cache: bool = False) -> dict:
     current_ids = {doc_id for doc_id, _, _, _ in documents}
     orphan_ids = sorted(set(indexed_hashes) - current_ids)
 
-    summary: dict = {"indexed": [], "unchanged": [], "removed": []}
     if orphan_ids:
         with db.connect() as conn:
             conn.execute(
@@ -121,18 +140,6 @@ def reindex(tenant_id: str, invalidate_cache: bool = False) -> dict:
                         (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                     )
         summary["indexed"].append(doc_id)
-
-    if invalidate_cache or summary["indexed"] or summary["removed"]:
-        summary["cache_invalidated"] = cache.invalidate_tenant(tenant_id)
-
-    log.info(
-        "reindex tenant=%s indexed=%s unchanged=%s removed=%s",
-        tenant_id,
-        summary["indexed"],
-        summary["unchanged"],
-        summary["removed"],
-    )
-    return summary
 
 
 def seed() -> None:
