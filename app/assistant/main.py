@@ -124,4 +124,4 @@ def revoke_document(doc_id: str,
     require_hr(x_role)
     if not knowledge.delete_document(tenant_id, doc_id):
         raise HTTPException(status_code=404, detail="documento não encontrado")
-    return {"doc_id": doc_id, "reindex": knowledge.reindex(tenant_id)}
+    return {"doc_id": doc_id, "reindex": knowledge.reindex(tenant_id, invalidate_cache=True)}

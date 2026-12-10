@@ -56,3 +56,10 @@ def put_semantic(tenant_id: str, question: str, embedding: list[float], response
             (tenant_id, question, db.vector_literal(embedding), Jsonb(response)),
         )
 
+
+def invalidate_tenant(tenant_id: str) -> dict:
+    """Remove todas as respostas cacheadas da empresa quando a base muda (INC-03)."""
+    with db.connect() as conn:
+        exact = conn.execute("DELETE FROM answer_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+        semantic = conn.execute("DELETE FROM semantic_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+    return {"exact_deleted": exact, "semantic_deleted": semantic}
