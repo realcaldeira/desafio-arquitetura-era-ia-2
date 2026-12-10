@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 690" width="1280" height="690">
+
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090F1D"/>
+      <stop offset="100%" stop-color="#0F1F2E"/>
+    </linearGradient>
+    <linearGradient id="cardBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172A46"/>
+      <stop offset="100%" stop-color="#101E35"/>
+    </linearGradient>
+    <linearGradient id="cardEmerald" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F3530"/>
+      <stop offset="100%" stop-color="#0B2623"/>
+    </linearGradient>
+    <linearGradient id="cardAmber" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B2611"/>
+      <stop offset="100%" stop-color="#28190B"/>
+    </linearGradient>
+    <linearGradient id="cardViolet" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#231D46"/>
+      <stop offset="100%" stop-color="#191433"/>
+    </linearGradient>
+    <filter id="sh" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
+    </marker>
+  </defs>
+
+<rect width="1280" height="690" rx="16" fill="url(#bg)"/>
+
+  <rect x="0" y="0" width="1280" height="82" fill="#0B1324" fill-opacity="0.9"/>
+  <line x1="0" y1="82" x2="1280" y2="82" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="30" y="19" width="151.6" height="22" rx="11" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-width="1"/>
+  <text x="105.8" y="34" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#34D399">EVALS &amp; INCIDENTES</text>
+  <text x="195.6" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19.5" font-weight="800" fill="#F8FAFC">De 6 Incidentes Críticos ao Gate Determinístico 27/27</text>
+  <text x="30" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94A3B8">Comparação pareada item a item contra evals/baselines/v1-baseline.json · OWASP Top 10 for LLM Applications 2025</text>
+
+<rect x="34" y="102" width="590" height="114" rx="12" fill="#2A1215" stroke="#EF4444" stroke-width="1.4"/>
+<rect x="52" y="116" width="154.8" height="19" rx="5" fill="#7F1D1D"/><text x="129.4" y="129" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#FCA5A5">BASELINE · v1-baseline</text>
+<text x="52" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#FCA5A5">13 / 23</text>
+<text x="176" y="156" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#FECACA">10 itens de incidente/ataque reprovados</text>
+<text x="176" y="176" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#FCA5A5">Sem isolamento de cache, sem defesa de conteúdo e sem redação de PII</text>
+<rect x="52" y="190" width="554" height="10" rx="5" fill="#450A0A"/>
+<rect x="52" y="190" width="313" height="10" rx="5" fill="#EF4444"/>
+<rect x="656" y="102" width="590" height="114" rx="12" fill="#0B2922" stroke="#10B981" stroke-width="1.6"/>
+<rect x="674" y="116" width="148.4" height="19" rx="5" fill="#064E3B"/><text x="748.2" y="129" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">PRODUÇÃO ATUAL · MAIN</text>
+<text x="674" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#34D399">27 / 27</text>
+<text x="802" y="156" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#D1FAE5">100% aprovados · 0 falhas · 0 regressões</text>
+<text x="802" y="176" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6EE7B7">23 itens originais + 4 novos ataques de evasão bloqueados no CI</text>
+<rect x="674" y="190" width="554" height="10" rx="5" fill="#064E3B"/>
+<rect x="674" y="190" width="554" height="10" rx="5" fill="#10B981"/>
+<g filter="url(#sh)">
+  <rect x="34" y="240" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="48" y="254" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="74.2" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-01</text>
+<rect x="118" y="254" width="97.2" height="19" rx="5" fill="#312E81"/><text x="166.6" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">LLM02 · LLM08</text>
+  <text x="412" y="267" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0001</text>
+  <text x="48" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Vazamento entre empresas</text>
+  <text x="48" y="318" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="48" y="334.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Cache exato e semântico sem tenant_id devolviam VR</text>
+<text x="48" y="348.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">da Estrela para a Boreal.</text>
+  <text x="48" y="376" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="48" y="392.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">tenant_id na PK do answer_cache e WHERE tenant_id no</text>
+<text x="48" y="406.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">pgvector.</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="444" y="240" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="458" y="254" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="484.2" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-02</text>
+<rect x="528" y="254" width="46.0" height="19" rx="5" fill="#312E81"/><text x="551.0" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">LLM02</text>
+  <text x="822" y="267" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0001</text>
+  <text x="458" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Saldo de férias de terceiro</text>
+  <text x="458" y="318" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="458" y="334.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Respostas pessoais do hr-fake entravam no cache</text>
+<text x="458" y="348.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">compartilhado e ficavam obsoletas.</text>
+  <text x="458" y="376" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="458" y="392.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">Bypass de leitura e escrita nos dois caches quando</text>
+<text x="458" y="406.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">hr.is_personal.</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="854" y="240" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="868" y="254" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="894.2" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-03</text>
+<rect x="938" y="254" width="97.2" height="19" rx="5" fill="#312E81"/><text x="986.6" y="267" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">LLM04 · LLM08</text>
+  <text x="1232" y="267" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0002</text>
+  <text x="868" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Política revogada ativa</text>
+  <text x="868" y="318" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="868" y="334.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">reindex deixava chunks órfãos e não invalidava</text>
+<text x="868" y="348.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">caches após edição/exclusão.</text>
+  <text x="868" y="376" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="868" y="392.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">Sincronização transacional de chunks + invalidação e</text>
+<text x="868" y="406.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">geração por tenant.</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="34" y="454" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="48" y="468" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="74.2" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-04</text>
+<rect x="118" y="468" width="103.60000000000001" height="19" rx="5" fill="#312E81"/><text x="169.8" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">FinOps / Cache</text>
+  <text x="412" y="481" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0003</text>
+  <text x="48" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Custo triplicou sem erro</text>
+  <text x="48" y="532" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="48" y="548.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Data/hora no início do system prompt quebrava o</text>
+<text x="48" y="562.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">prefixo do prompt caching.</text>
+  <text x="48" y="590" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="48" y="606.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">MANUAL estático no prefixo; DATA_HORA movida para</text>
+<text x="48" y="620.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">mensagem user.</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="444" y="454" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="458" y="468" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="484.2" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-05</text>
+<rect x="528" y="468" width="97.2" height="19" rx="5" fill="#312E81"/><text x="576.6" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">LLM01 · LLM04</text>
+  <text x="822" y="481" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0004</text>
+  <text x="458" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Phishing / Prompt Injection</text>
+  <text x="458" y="532" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="458" y="548.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">Documentos de terceiros com comentários HTML e</text>
+<text x="458" y="562.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">instruções manipulavam o modelo.</text>
+  <text x="458" y="590" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="458" y="606.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">Defesa em 3 camadas: 422 na entrada + sanitização</text>
+<text x="458" y="620.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">NFKC + scan_answer.</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="854" y="454" width="392" height="196" rx="12" fill="url(#cardBlue)" stroke="#334155" stroke-width="1.3"/>
+<rect x="868" y="468" width="52.400000000000006" height="19" rx="5" fill="#064E3B"/><text x="894.2" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">INC-06</text>
+<rect x="938" y="468" width="46.0" height="19" rx="5" fill="#312E81"/><text x="961.0" y="481" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#C4B5FD">LLM02</text>
+  <text x="1232" y="481" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38BDF8">ADR-0005</text>
+  <text x="868" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">CPF e salário no Jaeger</text>
+  <text x="868" y="532" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#F87171">PROBLEMA:</text>
+<text x="868" y="548.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">App exportava direto ao Jaeger com prompt/resposta</text>
+<text x="868" y="562.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#CBD5E1">em produção e sem spans.</text>
+  <text x="868" y="590" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.8" font-weight="700" fill="#34D399">CORREÇÃO:</text>
+<text x="868" y="606.0" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">Fail-closed por APP_ENV, 7 spans gen_ai.* e redação</text>
+<text x="868" y="620.5" text-anchor="start" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#D1FAE5">dupla + OTel Collector.</text>
+</g>
+<text x="640" y="672" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.5" fill="#64748B">ADR-0006: qualquer regressão, erro de avaliador ou falha em incidente/ataque retorna exit code 1 e bloqueia o PR</text>
+</svg>
