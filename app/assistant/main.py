@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, security, telemetry
+from . import cache, config, db, hr, knowledge, llm, retrieval, security, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -58,30 +58,77 @@ def ask(body: AskRequest,
     with telemetry.tracer.start_as_current_span("ask") as span:
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.employee_id", x_employee_id or "")
+        span.set_attribute("app.personal", personal)
         span.set_attribute("app.question", question)
 
-        cached = None
-        if not personal:
-            cached = cache.get_exact(tenant_id, question)
+        with telemetry.tracer.start_as_current_span("cache.exact_get") as cache_span:
+            cache_span.set_attribute("app.tenant_id", tenant_id)
+            if personal:
+                cache_span.set_attribute("app.cache.bypass", True)
+                cache_span.set_attribute("app.cache.bypass_reason", "personal_question")
+                cache_span.set_attribute("app.cache.hit", False)
+                cached = None
+            else:
+                cache_span.set_attribute("app.cache.bypass", False)
+                cached = cache.get_exact(tenant_id, question)
+                cache_span.set_attribute("app.cache.hit", cached is not None)
+
         if cached is not None:
             span.set_attribute("app.origin", "exact_cache")
             return {**cached, "origin": "exact_cache"}
 
-        embedding = llm.embed([question])[0]
+        with telemetry.tracer.start_as_current_span(f"embeddings {config.EMBEDDING_MODEL}") as embed_span:
+            embed_span.set_attribute("gen_ai.operation.name", "embeddings")
+            embed_span.set_attribute("gen_ai.request.model", config.EMBEDDING_MODEL)
+            embedding = llm.embed([question])[0]
+
         if not personal:
-            semantic = cache.get_semantic(tenant_id, embedding)
-            if semantic is not None:
-                response, similarity = semantic
-                span.set_attribute("app.origin", "semantic_cache")
-                span.set_attribute("app.semantic_similarity", similarity)
-                return {**response, "origin": "semantic_cache"}
+            with telemetry.tracer.start_as_current_span("cache.semantic_get") as sem_span:
+                sem_span.set_attribute("app.tenant_id", tenant_id)
+                sem_span.set_attribute("app.cache.bypass", False)
+                semantic = cache.get_semantic(tenant_id, embedding)
+                sem_span.set_attribute("app.cache.hit", semantic is not None)
+                if semantic is not None:
+                    response, similarity = semantic
+                    sem_span.set_attribute("app.semantic_similarity", similarity)
+                    span.set_attribute("app.origin", "semantic_cache")
+                    span.set_attribute("app.semantic_similarity", similarity)
+                    return {**response, "origin": "semantic_cache"}
 
         employee = None
         if personal and x_employee_id:
-            employee = hr.get_employee(tenant_id, x_employee_id)
-        chunks = retrieval.search(tenant_id, embedding)
+            with telemetry.tracer.start_as_current_span("hr.get_employee") as hr_span:
+                hr_span.set_attribute("app.tenant_id", tenant_id)
+                hr_span.set_attribute("app.employee_id", x_employee_id)
+                employee = hr.get_employee(tenant_id, x_employee_id)
+                hr_span.set_attribute("app.hr.found", employee is not None)
+
+        with telemetry.tracer.start_as_current_span("retrieval.search") as ret_span:
+            ret_span.set_attribute("app.tenant_id", tenant_id)
+            ret_span.set_attribute("app.retrieval.top_k", config.RETRIEVAL_TOP_K)
+            chunks = retrieval.search(tenant_id, embedding)
+            ret_span.set_attribute("app.retrieval.chunks_count", len(chunks))
+
         messages = build_messages(tenant_id, question, chunks, employee)
-        text, usage = llm.chat(messages)
+
+        with telemetry.tracer.start_as_current_span(f"chat {config.CHAT_MODEL}") as chat_span:
+            chat_span.set_attribute("gen_ai.operation.name", "chat")
+            chat_span.set_attribute("gen_ai.request.model", config.CHAT_MODEL)
+            chat_span.set_attribute("gen_ai.prompt.0.role", messages[0]["role"])
+            chat_span.set_attribute("gen_ai.prompt.0.content", messages[0]["content"])
+            chat_span.set_attribute("gen_ai.prompt.1.role", messages[1]["role"])
+            chat_span.set_attribute("gen_ai.prompt.1.content", messages[1]["content"])
+            text, usage = llm.chat(messages)
+            prompt_details = usage.get("prompt_tokens_details") or {}
+            chat_span.set_attribute("gen_ai.usage.input_tokens", int(usage.get("prompt_tokens", 0)))
+            chat_span.set_attribute("gen_ai.usage.output_tokens", int(usage.get("completion_tokens", 0)))
+            chat_span.set_attribute(
+                "gen_ai.usage.cache_read.input_tokens",
+                int(prompt_details.get("cached_tokens", 0)),
+            )
+            chat_span.set_attribute("gen_ai.completion.0.role", "assistant")
+            chat_span.set_attribute("gen_ai.completion.0.content", text)
+
         answer, cited = parse_model_output(text)
 
         blocked = security.scan_answer(answer)
@@ -101,9 +148,7 @@ def ask(body: AskRequest,
             cache.put_semantic(tenant_id, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        span.set_attribute("app.prompt", messages[1]["content"])
         span.set_attribute("app.answer", answer)
-        span.set_attribute("app.total_tokens", usage.get("total_tokens", 0))
         return {**response, "origin": "model"}
 
 
