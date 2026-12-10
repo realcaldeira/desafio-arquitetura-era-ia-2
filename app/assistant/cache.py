@@ -59,9 +59,10 @@ def get_semantic(tenant_id: str, embedding: list[float]) -> tuple[dict, float] |
     with db.connect() as conn:
         row = conn.execute(
             "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-            f"WHERE tenant_id = %s AND generation = {CURRENT_GENERATION} "
+            "WHERE generation = COALESCE((SELECT g.generation FROM knowledge_generation g "
+            "WHERE g.tenant_id = semantic_cache.tenant_id), 0) "
             "ORDER BY embedding <=> %s::vector LIMIT 1",
-            (vector, tenant_id, tenant_id, vector),
+            (vector, vector),
         ).fetchone()
     if row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD:
         return row[0], float(row[1])
